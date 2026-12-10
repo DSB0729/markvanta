@@ -1,5 +1,7 @@
 # Decision notes
-
+- **Project name:** MarkVanta. "Mark" reflects the marks-based question generation
+  (1/2/3/5 marks with marking points), which sets it apart from a basic "chat with PDF" app.
+  Checked for conflicts: no study tool with the same name found; non-commercial portfolio project.
 ## Day 1
 - **pgvector instead of a separate vector database:** one database for users,
   documents, chunks and vectors; simpler to run and lets me use SQL for everything.

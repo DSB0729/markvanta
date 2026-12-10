@@ -1,7 +1,9 @@
-# PDF & Image Study Assistant
+# MarkVanta
 
-Upload PDFs or images of your study material, ask questions with cited answers,
-and generate exam-style questions (1, 2, 3 and 5 marks) from your own notes.
+Turn your PDFs and handwritten notes into exam-style question papers with marking schemes.
+Upload study material, ask questions with page citations, and practice with 1, 2, 3 and 5 mark questions.
+
+> MarkVanta is a student portfolio project and is not affiliated with any company of the same name.
 
 ## Status
 Work in progress. Week 1: ingestion and retrieval core.
