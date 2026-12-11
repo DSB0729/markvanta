@@ -55,3 +55,20 @@
   file, text cleanup, column regression). PDFs for tests are generated on the fly,
   so no real study material is committed to the repo.
 
+## Day 3: Chunking
+- Chunks never cross page boundaries, so each has one correct page number for citations.
+- Paragraph-aware packing: whole text blocks are packed up to a size limit; oversized
+  paragraphs fall back to sentences, then words. Overlap only within a page.
+- Corrected an earlier plan: all-MiniLM-L6-v2 truncates input at 256 tokens, so the
+  target is ~150 words, not 500-800 tokens.
+- Compared two settings on the Membrane Computing slides: 100/20 gave 23 chunks and
+  split 7 worked-example slides in half; 150/30 gave 16 chunks, one per slide.
+  Chose 150/30 for slide decks.
+- To verify on Day 4: real token counts for maths-heavy chunks.
+- **Result on the Membrane Computing slides:** 150/30 gives one chunk per slide with
+  correct page numbers. 100/20 splits 7 slides, cutting worked-example tables so the
+  second half has no header row.
+- **Overlap hurts on flattened tables:** the overlap tail is joined into one line, so
+  split table chunks start with an unreadable run of numbers. Overlap helps only on prose.
+- **Ideas, not done yet:** prepend the slide title to each chunk; skip overlap on
+  table-like text; fix tables at the source with table extraction (Day 6).
