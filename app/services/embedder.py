@@ -33,7 +33,8 @@ def get_model():
     from sentence_transformers import SentenceTransformer
 
     model = SentenceTransformer(model_name())
-    dim = model.get_sentence_embedding_dimension()
+    get_dim = getattr(model, "get_embedding_dimension", None) or model.get_sentence_embedding_dimension
+    dim = get_dim()
     if dim != EMBEDDING_DIM:
         raise RuntimeError(
             f"{model_name()} produces {dim}-dimensional vectors but the database "

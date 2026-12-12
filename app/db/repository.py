@@ -101,3 +101,12 @@ def list_documents(conn: psycopg.Connection) -> list[dict]:
     ).fetchall()
     keys = ["id", "filename", "file_type", "page_count", "status", "chunks", "with_vectors"]
     return [dict(zip(keys, r)) for r in rows]
+
+
+def find_documents_by_name(conn: psycopg.Connection, fragment: str) -> list[tuple[int, str]]:
+    """Documents whose filename contains `fragment` (case-insensitive), newest first."""
+    rows = conn.execute(
+        "SELECT id, filename FROM documents WHERE filename ILIKE %s ORDER BY id DESC;",
+        (f"%{fragment}%",),
+    ).fetchall()
+    return [(r[0], r[1]) for r in rows]
