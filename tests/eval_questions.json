@@ -1,0 +1,194 @@
+{
+  "document_contains": "Membrane Computing",
+  "notes": "Expected pages come from the slide text. 'expected_pages' lists every page that can legitimately answer the question; a retrieval counts as a hit if any of them is in the top results. Verify each question against the slides before trusting it.",
+  "questions": [
+    {
+      "id": 1,
+      "category": "direct lookup",
+      "question": "Who introduced membrane computing, and in what year?",
+      "expected_pages": [
+        2
+      ],
+      "expected_answer": "Gheorghe Păun, in 1998.",
+      "note": "Page 7 also mentions Păun and a year (2006, numerical P systems), so a wrong page is plausible.",
+      "answerable_from_text": true
+    },
+    {
+      "id": 2,
+      "category": "symbol lookup",
+      "question": "What does the symbol δ do in an evolution rule?",
+      "expected_pages": [
+        4
+      ],
+      "expected_answer": "It dissolves the membrane; its contents join the parent.",
+      "answerable_from_text": true
+    },
+    {
+      "id": 3,
+      "category": "definition",
+      "question": "What are the parts of the tuple that defines a P system of degree m?",
+      "expected_pages": [
+        4
+      ],
+      "expected_answer": "O (alphabet of objects), μ (membrane structure), w1..wm (initial multisets), R1..Rm (evolution rules) and i0 (output region).",
+      "answerable_from_text": true
+    },
+    {
+      "id": 4,
+      "category": "concept",
+      "question": "What does maximal parallelism mean?",
+      "expected_pages": [
+        5
+      ],
+      "expected_answer": "In each step every region applies its rules to as many objects as possible; no usable object is left idle.",
+      "answerable_from_text": true
+    },
+    {
+      "id": 5,
+      "category": "worked example",
+      "question": "What is the output of the doubling example for n = 2?",
+      "expected_pages": [
+        6
+      ],
+      "expected_answer": "4 copies of c (the system computes 2n for n = 2).",
+      "answerable_from_text": true
+    },
+    {
+      "id": 6,
+      "category": "formula",
+      "question": "How is the unit share q computed in a numerical P system program?",
+      "expected_pages": [
+        8
+      ],
+      "expected_answer": "q = F divided by the sum of the coefficients (c1 + c2 + ... + cn).",
+      "answerable_from_text": true
+    },
+    {
+      "id": 7,
+      "category": "worked example",
+      "question": "In the quick check with x = 3 and y = 1, what values do x and y get after the program runs?",
+      "expected_pages": [
+        8
+      ],
+      "expected_answer": "F = 7 and q = 1.4, so x becomes 1.4 and y becomes 5.6.",
+      "answerable_from_text": true
+    },
+    {
+      "id": 8,
+      "category": "worked example (table)",
+      "question": "What are the values of x, y and z after step 3 in the numerical P system example with two membranes?",
+      "expected_pages": [
+        9
+      ],
+      "expected_answer": "x = 9, y = 6, z = 3.",
+      "answerable_from_text": true
+    },
+    {
+      "id": 9,
+      "category": "concept",
+      "question": "When is a program in an enzymatic numerical P system active?",
+      "expected_pages": [
+        10,
+        12
+      ],
+      "expected_answer": "It runs only if the enzyme e is greater than the minimum of the variables in F; programs with no enzyme are always active.",
+      "note": "Page 12 (summary table) also says 'run if e > min(xi)'. Page 11 only shows the guard for one example.",
+      "answerable_from_text": true
+    },
+    {
+      "id": 10,
+      "category": "worked example (table)",
+      "question": "In the enzymatic example, why does the program stop running at step 5?",
+      "expected_pages": [
+        11
+      ],
+      "expected_answer": "The guard e > x fails (10 > 16 is false), so the program is inactive and x stays 16, y stays 15.",
+      "answerable_from_text": true
+    },
+    {
+      "id": 11,
+      "category": "comparison",
+      "question": "Which of the three P system models is deterministic?",
+      "expected_pages": [
+        12,
+        10
+      ],
+      "expected_answer": "Enzymatic numerical P systems.",
+      "answerable_from_text": true
+    },
+    {
+      "id": 12,
+      "category": "comparison",
+      "question": "What are numerical P systems typically used for?",
+      "expected_pages": [
+        12
+      ],
+      "expected_answer": "Modelling economic processes.",
+      "note": "Page 7 says numerical P systems were inspired by economic processes. That is a near-miss, not a correct answer to 'typically used for'.",
+      "answerable_from_text": true
+    },
+    {
+      "id": 13,
+      "category": "practice answer",
+      "question": "What are the values after 3 steps in practice problem 1?",
+      "expected_pages": [
+        15
+      ],
+      "expected_answer": "x1,1 = 3, x2,1 = 6, x1,2 = 9.",
+      "note": "Page 13 holds the problem statement; only page 15 has the answer.",
+      "answerable_from_text": true
+    },
+    {
+      "id": 14,
+      "category": "practice answer",
+      "question": "What are the final values after 4 steps in practice problem 2?",
+      "expected_pages": [
+        16
+      ],
+      "expected_answer": "x1,1 = 0, x2,1 = 0, x1,2 = 20 (e1,1 stays 5).",
+      "note": "Page 14 holds the problem statement; only page 16 has the answer.",
+      "answerable_from_text": true
+    },
+    {
+      "id": 15,
+      "category": "vague",
+      "question": "How does a living cell inspire a computing model?",
+      "expected_pages": [
+        2
+      ],
+      "expected_answer": "Membranes map to compartments, chemicals to objects and reactions to rules.",
+      "answerable_from_text": true
+    },
+    {
+      "id": 16,
+      "category": "vague",
+      "question": "What happens when several rules compete for the same objects?",
+      "expected_pages": [
+        5
+      ],
+      "expected_answer": "Which rule is applied is chosen at random (nondeterminism).",
+      "note": "Page 8 also says a program is 'chosen at random', but that is about programs in a membrane, not rules competing for objects. Near-miss.",
+      "answerable_from_text": true
+    },
+    {
+      "id": 18,
+      "category": "diagram-only fact",
+      "question": "In the nested membrane diagram, which objects are inside membrane 4?",
+      "expected_pages": [
+        3
+      ],
+      "expected_answer": "a d (membrane 4 is the elementary membrane).",
+      "answerable_from_text": false,
+      "note": "The objects (a a b, b c, a d, c c d) appear only in the picture on page 3, not in the text layer. Text extraction cannot answer this; it needs the vision model (Day 6)."
+    },
+    {
+      "id": 17,
+      "category": "out of scope",
+      "question": "What is the capital of France?",
+      "expected_pages": [],
+      "expected_answer": "Not in the document. A good system should say it cannot find this.",
+      "note": "Used later to test that the app refuses to answer from outside the notes.",
+      "answerable_from_text": true
+    }
+  ]
+}
