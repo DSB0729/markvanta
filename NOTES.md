@@ -72,3 +72,14 @@
   split table chunks start with an unreadable run of numbers. Overlap helps only on prose.
 - **Ideas, not done yet:** prepend the slide title to each chunk; skip overlap on
   table-like text; fix tables at the source with table extraction (Day 6).
+## Day 4: Embeddings and storage
+- Model: all-MiniLM-L6-v2 (384 dims, reads max 256 tokens), run locally.
+- Measured real token counts on the Membrane Computing slides: min 30, avg 133,
+  max 194. All 16 chunks fit, so no truncation. Maths text runs at about 1.45
+  tokens per word. Kept 150-word chunks.
+- Fallback if long chunks appear on other PDFs: BAAI/bge-small-en-v1.5
+  (same 384 dims, reads 512 tokens) via EMBEDDING_MODEL in .env.
+- Vectors are normalised and sent as text with ::vector. The tsv column is filled at
+  insert time for hybrid search later. Inserts are one transaction per document.
+- Verified in DBeaver: 16 chunks, page numbers 1-16 match the slides, dims = 384.
+- Tests: 22 pass; database tests roll back so they leave no data behind.
