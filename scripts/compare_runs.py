@@ -2,18 +2,28 @@
 compare_runs.py - put several evaluation runs side by side.
 
 Usage (project root):
-    python scripts\\compare_runs.py                      # every saved run, oldest first
-    python scripts\\compare_runs.py baseline bge_150     # only these labels, in this order
+    python scripts\\compare_runs.py                       # every saved run, oldest first
+    python scripts\\compare_runs.py small_100 medium_150  # only these labels, in this order
 
 Reads outputs\\eval\\<label>.json (created by eval_retrieval.py --label <label>).
-Shows hit@k and MRR per run, then the rank of the correct page for every question.
-A '*' marks questions whose result changed between runs: those are what you should
-read, because they tell you WHY one setup beat another.
+
+Summary columns
+    hit@3   share of questions with a correct PAGE in the top 3
+    MRR     how high the first correct page ranks (1.0 = always first)
+    ans@3   share of questions whose top-3 chunks contain the ANSWER TEXT
+            ('-' for runs saved before answer checking existed: rerun them)
+    weakest in-scope / strongest out-of-scope
+            lowest top-1 score of a question that IS in the document, and highest
+            top-1 score of one that is NOT. A 'not found' threshold needs the first
+            to be clearly above the second.
+
+Grid cells read  page-rank/answer-rank  (for example 3/- = right page ranked 3rd but
+the answer text was not in the retrieved chunks). A '*' marks questions that changed
+between runs: read those rows to learn WHY one setup beat another.
 """
 
 import argparse
 import json
-import statistics
 import sys
 from pathlib import Path
 
@@ -27,6 +37,21 @@ if hasattr(sys.stdout, "reconfigure"):
 
 def pct(summary: dict, key: str) -> str:
     return f"{summary[key]:.0%}" if key in summary else "-"
+
+
+def threshold_numbers(run: dict, info: dict) -> tuple[str, str]:
+    in_scope, out_scope = [], []
+    for q in run["questions"]:
+        meta = info.get(q["id"])
+        if not meta or not q["top"]:
+            continue
+        if not meta["expected_pages"]:
+            out_scope.append(q["top"][0]["score"])
+        elif meta.get("answerable_from_text", True):
+            in_scope.append(q["top"][0]["score"])
+    low = f"{min(in_scope):.2f}" if in_scope else "-"
+    high = f"{max(out_scope):.2f}" if out_scope else "-"
+    return low, high
 
 
 def main() -> None:
@@ -48,49 +73,44 @@ def main() -> None:
     info = {q["id"]: q for q in json.loads(QUESTIONS_FILE.read_text(encoding="utf-8"))["questions"]}
 
     # ---------- summary ----------
-    print(f"{'run':<16}{'model':<22}{'hit@1':>7}{'hit@3':>7}{'hit@5':>7}{'MRR':>7}"
-          f"{'correct top-1':>15}{'out-of-scope':>14}")
-    print("-" * 95)
+    print(f"{'run':<16}{'chunks':>7}{'hit@1':>7}{'hit@3':>7}{'MRR':>7}{'ans@3':>7}"
+          f"{'weakest in-scope':>18}{'strongest out':>15}")
+    print("-" * 84)
     for run in runs:
         s = run["summary"]
-        correct_top1, oos = [], None
-        for q in run["questions"]:
-            meta = info.get(q["id"])
-            if not meta or not q["top"]:
-                continue
-            if not meta["expected_pages"]:
-                oos = q["top"][0]["score"]
-            elif meta.get("answerable_from_text", True) and q["rank"] == 1:
-                correct_top1.append(q["top"][0]["score"])
-        median = f"{statistics.median(correct_top1):.2f}" if correct_top1 else "-"
-        oos_text = f"{oos:.2f}" if oos is not None else "-"
-        print(f"{run['label'][:15]:<16}{run['model'].split('/')[-1][:21]:<22}"
-              f"{pct(s, 'hit@1'):>7}{pct(s, 'hit@3'):>7}{pct(s, 'hit@5'):>7}{s['mrr']:>7.2f}"
-              f"{median:>15}{oos_text:>14}")
-    print("\n'correct top-1' = median score when the right page ranked first.")
-    print("'out-of-scope' = best score for the question that is NOT in the document.")
+        low, high = threshold_numbers(run, info)
+        print(f"{run['label'][:15]:<16}{run.get('chunks', '-'):>7}{pct(s, 'hit@1'):>7}{pct(s, 'hit@3'):>7}"
+              f"{s['mrr']:>7.2f}{pct(s, 'answer@3'):>7}{low:>18}{high:>15}")
+    print("\nModels: " + "; ".join(f"{r['label']} = {r['model'].split('/')[-1]}" for r in runs))
 
     # ---------- per question ----------
     labels = [r["label"][:12] for r in runs]
-    print("\nRank of the correct page per question (1 = best, - = not in the top results)")
-    print(f"{'id':>3}  {'category':<22}" + "".join(f"{label:>14}" for label in labels))
-    print("-" * (27 + 14 * len(labels)))
+    print("\nPage rank / answer rank per question (1 = best, - = not found)")
+    print(f"{'id':>3}  {'category':<24}" + "".join(f"{label:>14}" for label in labels))
+    print("-" * (29 + 14 * len(labels)))
     for qid in sorted(info):
         meta = info[qid]
-        cells, ranks = [], []
+        if not meta["expected_pages"]:
+            continue  # out-of-scope questions are covered by the threshold columns
+        has_answer = bool(meta.get("answer_contains")) and meta.get("answerable_from_text", True)
+        cells, signature = [], []
         for run in runs:
             entry = next((q for q in run["questions"] if q["id"] == qid), None)
-            if not meta["expected_pages"]:
-                cells.append("n/a")
-            elif entry is None:
+            if entry is None:
                 cells.append("?")
+                continue
+            page = str(entry["rank"]) if entry["rank"] else "-"
+            if not has_answer:
+                ans = "n/a"
+            elif "answer_rank" not in entry:
+                ans = "?"
             else:
-                ranks.append(entry["rank"])
-                cells.append(str(entry["rank"]) if entry["rank"] else "-")
-        changed = len(set(ranks)) > 1
-        scored = meta["expected_pages"] and meta.get("answerable_from_text", True)
-        flag = "*" if changed and scored else " "
-        print(f"{qid:>3}{flag} {meta['category'][:21]:<22}" + "".join(f"{c:>14}" for c in cells))
+                ans = str(entry["answer_rank"]) if entry["answer_rank"] else "-"
+            cells.append(f"{page}/{ans}")
+            signature.append((entry["rank"], entry.get("answer_rank")))
+        changed = len(set(signature)) > 1 and meta.get("answerable_from_text", True)
+        print(f"{qid:>3}{'*' if changed else ' '} {meta['category'][:22]:<24}"
+              + "".join(f"{c:>14}" for c in cells))
 
 
 if __name__ == "__main__":

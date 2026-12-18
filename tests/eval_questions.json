@@ -1,6 +1,6 @@
 {
   "document_contains": "Membrane Computing",
-  "notes": "Expected pages come from the slide text. 'expected_pages' lists every page that can legitimately answer the question; a retrieval counts as a hit if any of them is in the top results. Verify each question against the slides before trusting it.",
+  "notes": "Expected pages come from the slide text. 'expected_pages' lists every page that can legitimately answer the question; a retrieval counts as a hit if any of them is in the top results. Verify each question against the slides before trusting it. 'answer_contains' lists text that must appear in the retrieved chunks for the answer to be present. Every item must be found; an item that is a list means any one of them is enough.",
   "questions": [
     {
       "id": 1,
@@ -11,7 +11,10 @@
       ],
       "expected_answer": "Gheorghe Păun, in 1998.",
       "note": "Page 7 also mentions Păun and a year (2006, numerical P systems), so a wrong page is plausible.",
-      "answerable_from_text": true
+      "answerable_from_text": true,
+      "answer_contains": [
+        "1998"
+      ]
     },
     {
       "id": 2,
@@ -21,7 +24,10 @@
         4
       ],
       "expected_answer": "It dissolves the membrane; its contents join the parent.",
-      "answerable_from_text": true
+      "answerable_from_text": true,
+      "answer_contains": [
+        "dissolves the membrane"
+      ]
     },
     {
       "id": 3,
@@ -31,7 +37,11 @@
         4
       ],
       "expected_answer": "O (alphabet of objects), μ (membrane structure), w1..wm (initial multisets), R1..Rm (evolution rules) and i0 (output region).",
-      "answerable_from_text": true
+      "answerable_from_text": true,
+      "answer_contains": [
+        "alphabet of objects",
+        "evolution rules of region"
+      ]
     },
     {
       "id": 4,
@@ -41,7 +51,10 @@
         5
       ],
       "expected_answer": "In each step every region applies its rules to as many objects as possible; no usable object is left idle.",
-      "answerable_from_text": true
+      "answerable_from_text": true,
+      "answer_contains": [
+        "as many objects as possible"
+      ]
     },
     {
       "id": 5,
@@ -51,7 +64,10 @@
         6
       ],
       "expected_answer": "4 copies of c (the system computes 2n for n = 2).",
-      "answerable_from_text": true
+      "answerable_from_text": true,
+      "answer_contains": [
+        "4 copies of c"
+      ]
     },
     {
       "id": 6,
@@ -61,7 +77,10 @@
         8
       ],
       "expected_answer": "q = F divided by the sum of the coefficients (c1 + c2 + ... + cn).",
-      "answerable_from_text": true
+      "answerable_from_text": true,
+      "answer_contains": [
+        "q = F ÷ (c₁"
+      ]
     },
     {
       "id": 7,
@@ -71,7 +90,11 @@
         8
       ],
       "expected_answer": "F = 7 and q = 1.4, so x becomes 1.4 and y becomes 5.6.",
-      "answerable_from_text": true
+      "answerable_from_text": true,
+      "answer_contains": [
+        "x ← 1.4",
+        "y ← 5.6"
+      ]
     },
     {
       "id": 8,
@@ -81,7 +104,10 @@
         9
       ],
       "expected_answer": "x = 9, y = 6, z = 3.",
-      "answerable_from_text": true
+      "answerable_from_text": true,
+      "answer_contains": [
+        "6 + 3 = 9 6 3"
+      ]
     },
     {
       "id": 9,
@@ -93,7 +119,10 @@
       ],
       "expected_answer": "It runs only if the enzyme e is greater than the minimum of the variables in F; programs with no enzyme are always active.",
       "note": "Page 12 (summary table) also says 'run if e > min(xi)'. Page 11 only shows the guard for one example.",
-      "answerable_from_text": true
+      "answerable_from_text": true,
+      "answer_contains": [
+        "runs only if e > min"
+      ]
     },
     {
       "id": 10,
@@ -103,7 +132,10 @@
         11
       ],
       "expected_answer": "The guard e > x fails (10 > 16 is false), so the program is inactive and x stays 16, y stays 15.",
-      "answerable_from_text": true
+      "answerable_from_text": true,
+      "answer_contains": [
+        "10 > 16, no"
+      ]
     },
     {
       "id": 11,
@@ -114,7 +146,13 @@
         10
       ],
       "expected_answer": "Enzymatic numerical P systems.",
-      "answerable_from_text": true
+      "answerable_from_text": true,
+      "answer_contains": [
+        [
+          "so the system is deterministic",
+          "Usually nondeterministic Nondeterministic if a membrane has several programs Deterministic"
+        ]
+      ]
     },
     {
       "id": 12,
@@ -125,7 +163,10 @@
       ],
       "expected_answer": "Modelling economic processes.",
       "note": "Page 7 says numerical P systems were inspired by economic processes. That is a near-miss, not a correct answer to 'typically used for'.",
-      "answerable_from_text": true
+      "answerable_from_text": true,
+      "answer_contains": [
+        "Modelling economic processes"
+      ]
     },
     {
       "id": 13,
@@ -136,7 +177,10 @@
       ],
       "expected_answer": "x1,1 = 3, x2,1 = 6, x1,2 = 9.",
       "note": "Page 13 holds the problem statement; only page 15 has the answer.",
-      "answerable_from_text": true
+      "answerable_from_text": true,
+      "answer_contains": [
+        "x₁,₁ = 3, x₂,₁ = 6, x₁,₂ = 9"
+      ]
     },
     {
       "id": 14,
@@ -147,7 +191,10 @@
       ],
       "expected_answer": "x1,1 = 0, x2,1 = 0, x1,2 = 20 (e1,1 stays 5).",
       "note": "Page 14 holds the problem statement; only page 16 has the answer.",
-      "answerable_from_text": true
+      "answerable_from_text": true,
+      "answer_contains": [
+        "x₁,₂ = 20"
+      ]
     },
     {
       "id": 15,
@@ -157,7 +204,11 @@
         2
       ],
       "expected_answer": "Membranes map to compartments, chemicals to objects and reactions to rules.",
-      "answerable_from_text": true
+      "answerable_from_text": true,
+      "answer_contains": [
+        "Membranes → compartments",
+        "Reactions → rules"
+      ]
     },
     {
       "id": 16,
@@ -168,7 +219,11 @@
       ],
       "expected_answer": "Which rule is applied is chosen at random (nondeterminism).",
       "note": "Page 8 also says a program is 'chosen at random', but that is about programs in a membrane, not rules competing for objects. Near-miss.",
-      "answerable_from_text": true
+      "answerable_from_text": true,
+      "answer_contains": [
+        "compete for the same objects",
+        "chosen at random"
+      ]
     },
     {
       "id": 18,
@@ -189,6 +244,51 @@
       "expected_answer": "Not in the document. A good system should say it cannot find this.",
       "note": "Used later to test that the app refuses to answer from outside the notes.",
       "answerable_from_text": true
+    },
+    {
+      "id": 19,
+      "category": "out of scope (near topic)",
+      "question": "What is DNA computing?",
+      "expected_pages": [],
+      "expected_answer": "Not in the document. A good system should say it cannot find this.",
+      "answerable_from_text": true,
+      "note": "Not in the document; a related field the slides never cover."
+    },
+    {
+      "id": 20,
+      "category": "out of scope (near topic)",
+      "question": "Who introduced tissue-like P systems?",
+      "expected_pages": [],
+      "expected_answer": "Not in the document. A good system should say it cannot find this.",
+      "answerable_from_text": true,
+      "note": "Not in the document; slides cover only cell-like, numerical and enzymatic numerical P systems."
+    },
+    {
+      "id": 21,
+      "category": "out of scope (near topic)",
+      "question": "What is a spiking neural P system?",
+      "expected_pages": [],
+      "expected_answer": "Not in the document. A good system should say it cannot find this.",
+      "answerable_from_text": true,
+      "note": "Not in the document; another P system variant the slides never mention."
+    },
+    {
+      "id": 22,
+      "category": "out of scope (near topic)",
+      "question": "What is the time complexity of solving SAT with a P system?",
+      "expected_pages": [],
+      "expected_answer": "Not in the document. A good system should say it cannot find this.",
+      "answerable_from_text": true,
+      "note": "Not in the document; page 12 only says cell-like systems suit 'hard problems'."
+    },
+    {
+      "id": 23,
+      "category": "out of scope",
+      "question": "How do I bake sourdough bread?",
+      "expected_pages": [],
+      "expected_answer": "Not in the document. A good system should say it cannot find this.",
+      "answerable_from_text": true,
+      "note": "Completely unrelated to the document."
     }
   ]
 }
