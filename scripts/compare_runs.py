@@ -92,12 +92,15 @@ def main() -> None:
         meta = info[qid]
         if not meta["expected_pages"]:
             continue  # out-of-scope questions are covered by the threshold columns
-        has_answer = bool(meta.get("answer_contains")) and meta.get("answerable_from_text", True)
+        has_answer = bool(meta.get("answer_contains"))
         cells, signature = [], []
         for run in runs:
             entry = next((q for q in run["questions"] if q["id"] == qid), None)
             if entry is None:
                 cells.append("?")
+                continue
+            if not entry.get("scored", True):
+                cells.append("n/a")
                 continue
             page = str(entry["rank"]) if entry["rank"] else "-"
             if not has_answer:
@@ -108,7 +111,7 @@ def main() -> None:
                 ans = str(entry["answer_rank"]) if entry["answer_rank"] else "-"
             cells.append(f"{page}/{ans}")
             signature.append((entry["rank"], entry.get("answer_rank")))
-        changed = len(set(signature)) > 1 and meta.get("answerable_from_text", True)
+        changed = len(set(signature)) > 1
         print(f"{qid:>3}{'*' if changed else ' '} {meta['category'][:22]:<24}"
               + "".join(f"{c:>14}" for c in cells))
 

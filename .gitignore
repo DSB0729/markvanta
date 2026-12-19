@@ -5,3 +5,4 @@ samples/
 __pycache__/
 *.pyc
 pdfs/
+images/

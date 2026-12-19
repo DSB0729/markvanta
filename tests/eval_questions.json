@@ -234,7 +234,28 @@
       ],
       "expected_answer": "a d (membrane 4 is the elementary membrane).",
       "answerable_from_text": false,
-      "note": "The objects (a a b, b c, a d, c c d) appear only in the picture on page 3, not in the text layer. Text extraction cannot answer this; it needs the vision model (Day 6)."
+      "note": "The objects (a a b, b c, a d, c c d) appear only in the picture on page 3, not in the text layer. Text extraction cannot answer this. Scored only with --with-vision-questions, after ingesting with --vision diagrams or all. The regex matches 'a d' / 'a, d' as whole words.",
+      "answer_contains": [
+        {
+          "regex": "\\ba\\s*,?\\s*d\\b"
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "category": "diagram-only fact",
+      "question": "What is the starting value of the enzyme e1,1 in practice problem 2?",
+      "expected_pages": [
+        14
+      ],
+      "expected_answer": "e1,1 = 5.",
+      "answerable_from_text": false,
+      "answer_contains": [
+        {
+          "regex": "e[\\s\\S]{0,8}=\\s*5\\b"
+        }
+      ],
+      "note": "Slide 14 shows the starting values only in its diagram (x1,1 = 2, x2,1 = 0, e1,1 = 5, x1,2 = 0). Text layer has none of them."
     },
     {
       "id": 17,

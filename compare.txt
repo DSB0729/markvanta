@@ -1,0 +1,29 @@
+﻿run              chunks  hit@1  hit@3    MRR  ans@3  weakest in-scope  strongest out
+------------------------------------------------------------------------------------
+v3_scanned           16    61%    94%   0.76    83%              0.35           0.44
+v3_diagrams          16    61%    94%   0.77    94%              0.35           0.44
+v3_all               20    61%    78%   0.71    67%              0.32           0.44
+
+Models: v3_scanned = all-MiniLM-L6-v2; v3_diagrams = all-MiniLM-L6-v2; v3_all = all-MiniLM-L6-v2
+
+Page rank / answer rank per question (1 = best, - = not found)
+ id  category                    v3_scanned   v3_diagrams        v3_all
+-----------------------------------------------------------------------
+  1  direct lookup                      1/1           1/1           1/1
+  2  symbol lookup                      1/1           1/1           1/1
+  3* definition                         1/1           1/1           5/5
+  4  concept                            1/1           1/1           1/1
+  5  worked example                     1/1           1/1           1/1
+  6  formula                            1/1           1/1           1/1
+  7* worked example                     3/3           2/2           4/4
+  8  worked example (table)             1/1           1/1           1/1
+  9  concept                            1/1           1/1           1/1
+ 10* worked example (table)             2/2           2/2           2/-
+ 11* comparison                         2/2           2/2           1/1
+ 12* comparison                         3/3           3/3           -/-
+ 13* practice answer                    3/3           3/3           4/-
+ 14* practice answer                    5/5           5/5           3/-
+ 15  vague                              1/1           1/1           1/1
+ 16  vague                              1/1           1/1           1/1
+ 18* diagram-only fact                  1/-           1/1           1/1
+ 24* diagram-only fact                  2/-           2/2           3/3

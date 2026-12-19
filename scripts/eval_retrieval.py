@@ -50,10 +50,17 @@ def main() -> None:
     parser.add_argument("--top-k", type=int, default=5)
     parser.add_argument("--label", default="run", help="name for the saved report")
     parser.add_argument("--document-contains", default=None)
+    parser.add_argument("--with-vision-questions", action="store_true",
+                        help="also score questions whose answer is only in a diagram "
+                             "(use after ingesting with --vision diagrams or all)")
     args = parser.parse_args()
 
     data = json.loads(Path(args.file).read_text(encoding="utf-8"))
     questions = data["questions"]
+
+    def is_scored(q: dict) -> bool:
+        return bool(q["expected_pages"]) and (q.get("answerable_from_text", True) or args.with_vision_questions)
+
     fragment = args.document_contains or data["document_contains"]
 
     with get_connection() as conn:
@@ -78,11 +85,8 @@ def main() -> None:
                 "results": results,
                 "rank": rank_of_first_hit(pages, expected) if expected else None,
                 "ans_rank": answer_rank([r.content for r in results], required)
-                if (expected and required and q.get("answerable_from_text", True)) else None,
+                if (required and is_scored(q)) else None,
             })
-
-    def is_scored(q: dict) -> bool:
-        return bool(q["expected_pages"]) and q.get("answerable_from_text", True)
 
     # ---------- per-question table ----------
     print(f"{'id':>3}  {'category':<19}{'expect':<8}{'top pages (score)':<33}{'page':>5}{'ans':>5}  result")
@@ -93,7 +97,7 @@ def main() -> None:
         expected = ",".join(map(str, q["expected_pages"])) or "none"
         if not q["expected_pages"]:
             page, ans, verdict = "-", "-", "out of scope"
-        elif not q.get("answerable_from_text", True):
+        elif not is_scored(q):
             page, ans = (str(row["rank"]) if row["rank"] else "-"), "n/a"
             verdict = "*answer not in the text layer (needs vision)"
         else:
@@ -121,7 +125,8 @@ def main() -> None:
           + f"   MRR: {page_summary['mrr']:.2f}")
     print(f"Answer hits ({answer_summary['questions']} questions with answer text)   "
           + "   ".join(f"answer@{k}: {answer_summary[f'hit@{k}']:.0%}" for k in ks))
-    print("(out-of-scope and diagram-only questions are excluded from both)")
+    print("(out-of-scope questions are excluded"
+          + ("" if args.with_vision_questions else "; so are diagram-only ones: use --with-vision-questions") + ")")
 
     # ---------- right page, wrong chunk ----------
     gaps = [r for r in with_answer
@@ -184,6 +189,7 @@ def main() -> None:
                 "id": r["q"]["id"],
                 "rank": r["rank"],
                 "answer_rank": r["ans_rank"],
+                "scored": is_scored(r["q"]),
                 "top": [{"page": x.page_number, "score": round(x.score, 4)} for x in r["results"]],
             }
             for r in rows

@@ -2,6 +2,7 @@
 evaluation.py - small, pure functions for scoring retrieval.
 """
 
+import re
 from typing import Iterable, Sequence
 
 
@@ -27,18 +28,48 @@ def summarize(ranks: Sequence[int | None], ks: Sequence[int] = (1, 3, 5)) -> dic
     return summary
 
 
+_SUBSCRIPTS = str.maketrans("₀₁₂₃₄₅₆₇₈₉", "0123456789")
+_LATEX_WORDS = {
+    "\\rightarrow": "→", "\\to": "→", "\\leftarrow": "←", "\\div": "÷",
+    "\\times": "×", "\\cdot": "·", "\\ldots": "…", "\\dots": "…",
+}
+_TABLE_RULE = re.compile(r"(?<!\S)[:\-]{3,}(?!\S)")  # the |---|---| line under a markdown header
+
+
 def normalize(text: str) -> str:
-    """Lower-case and collapse all whitespace (tables put every cell on its own line)."""
-    return " ".join(text.lower().split())
+    """Make two spellings of the same content comparable.
+
+    A page can reach us as a PDF text layer ("x₁,₂ = 20", table cells on separate lines)
+    or as vision-model output ("$x_{1,2} = 20$", "| 6 + 3 = 9 | 6 | 3 |", "->").
+    The answer check must judge the CONTENT, not the formatting, so we lower-case,
+    unify subscripts, arrows and LaTeX, drop markdown decoration, and collapse whitespace.
+    """
+    text = text.lower().translate(_SUBSCRIPTS)
+    for latex, symbol in _LATEX_WORDS.items():
+        text = text.replace(latex, symbol)
+    text = text.replace("->", "→").replace("<-", "←")
+    text = text.replace("|", " ")                      # table cell borders become spaces
+    text = _TABLE_RULE.sub(" ", text)
+    for decoration in "*`$_{}\\":                      # bold, code, LaTeX braces: removed, not spaced
+        text = text.replace(decoration, "")
+    return " ".join(text.split())
+
+
+def _option_matches(option, haystack: str) -> bool:
+    """option is a plain string, or {"regex": "..."} for wording that can vary
+    (for example a vision model describing a diagram in its own words)."""
+    if isinstance(option, dict):
+        return re.search(option["regex"], haystack, re.IGNORECASE) is not None
+    return normalize(option) in haystack
 
 
 def contains_answer(text: str, required: Sequence) -> bool:
     """True if `text` contains every item of `required`.
-    An item is a string, or a list of strings meaning 'any one of these'."""
+    An item is a string, a {"regex": ...} dict, or a list of those meaning 'any one of these'."""
     haystack = normalize(text)
     for item in required:
-        options = [item] if isinstance(item, str) else item
-        if not any(normalize(option) in haystack for option in options):
+        options = item if isinstance(item, list) else [item]
+        if not any(_option_matches(option, haystack) for option in options):
             return False
     return True
 
